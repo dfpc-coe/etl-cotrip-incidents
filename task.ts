@@ -96,23 +96,24 @@ export default class Task extends ETL {
 
         const incidents: unknown[] = [];
         let batch = -1;
-        let res;
+        let offset = '';
         do {
             console.log(`ok - fetching ${++batch} of incidents`);
             const url = new URL('/api/v1/incidents', api);
             url.searchParams.append('apiKey', token);
-            if (res) {
-                const nextOffset = res.headers.get('next-offset');
-                if (nextOffset) url.searchParams.append('offset', nextOffset);
-            }
+            url.searchParams.append('limit', '1000');
+            if (offset) url.searchParams.append('offset', offset);
 
-            res = await fetch(url);
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`COTrip API Error: ${res.status} ${await res.text()}`);
+
+            offset = (res.headers.get('next-offset') ?? '').replace(/^b'(.*)'$/, '$1');
 
             const body: unknown = await res.json();
             if (!Value.Check(IncidentResponse, body)) throw new Error('Unexpected Incidents Response');
 
             incidents.push(...body.features);
-        } while (res.headers.has('next-offset') && res.headers.get('next-offset') !== 'None');
+        } while (offset && offset !== 'None');
         console.log(`ok - fetched ${incidents.length} incidents`);
 
         const features: Static<typeof Feature.InputFeature>[] = [];
