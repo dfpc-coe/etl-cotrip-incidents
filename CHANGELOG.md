@@ -10,6 +10,14 @@
 
 ## Version History
 
+### Pending Release
+
+### v5.17.0 - 2026-12-25
+
+- :rocket: Make requests through the `@tak-ps/etl` `fetch`, which checks every redirect and applies a request timeout
+- :arrow_up: Update `@tak-ps/node-safeurl` to v1.11.0 - guards the connect address against DNS rebinding and drops credential headers on a cross-origin redirect
+- :rocket: Pass the tag name to the release workflow through the environment & add a `.dockerignore`
+
 ### v5.16.1 - 2026-12-10
 
 - :bug: Fix pagination against the COTrip API, which now returns the `next-offset` cursor wrapped as a Python bytes literal (`b'...'`) and responds with a 500 when it is passed back verbatim
@@ -18,8 +26,6 @@
 ### v5.16.0
 
 - :arrow_up: Update Core Dependencies
-
-### Pending Release
 
 ### v5.15.0 - 2026-11-17
 
